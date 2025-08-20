@@ -1,0 +1,205 @@
+diff --git a/dist/dev.cjs b/dist/dev.cjs
+index a7248d7f636fb92e60b58424a742bbe087cde156..a36febd25736d342b96330d2f19bd8c5ddd65da0 100644
+--- a/dist/dev.cjs
++++ b/dist/dev.cjs
+@@ -13,6 +13,7 @@ let taskIdCounter = 1,
+   scheduleCallback = null,
+   scheduledCallback = null;
+ const maxSigned31BitInt = 1073741823;
++const $ize = accessor => Object.defineProperty(accessor, `$`, { get: accessor })
+ function setupScheduler() {
+   const channel = new MessageChannel(),
+     port = channel.port2;
+@@ -231,7 +232,7 @@ function createSignal(value, options) {
+     }
+     return writeSignal(s, value);
+   };
+-  return [readSignal.bind(s), setter];
++  return [$ize(readSignal.bind(s)), setter];
+ }
+ function createComputed(fn, value, options) {
+   const c = createComputation(fn, value, true, STALE, options );
+@@ -273,7 +274,7 @@ function createMemo(fn, value, options) {
+     c.tState = STALE;
+     Updates.push(c);
+   } else updateComputation(c);
+-  return readSignal.bind(c);
++  return $ize(readSignal.bind(c));
+ }
+ function isPromise(v) {
+   return v && typeof v === "object" && "then" in v;
+diff --git a/dist/dev.js b/dist/dev.js
+index dd03133dc714b9f9b6f39b2b8c64695f25ef8ae9..61dfa1f8b0f5e50753ee17e2f6a07862b1a078b0 100644
+--- a/dist/dev.js
++++ b/dist/dev.js
+@@ -11,6 +11,7 @@ let taskIdCounter = 1,
+   scheduleCallback = null,
+   scheduledCallback = null;
+ const maxSigned31BitInt = 1073741823;
++const $ize = accessor => Object.defineProperty(accessor, `$`, { get: accessor })
+ function setupScheduler() {
+   const channel = new MessageChannel(),
+     port = channel.port2;
+@@ -229,7 +230,7 @@ function createSignal(value, options) {
+     }
+     return writeSignal(s, value);
+   };
+-  return [readSignal.bind(s), setter];
++  return [$ize(readSignal.bind(s)), setter];
+ }
+ function createComputed(fn, value, options) {
+   const c = createComputation(fn, value, true, STALE, options );
+@@ -271,7 +272,7 @@ function createMemo(fn, value, options) {
+     c.tState = STALE;
+     Updates.push(c);
+   } else updateComputation(c);
+-  return readSignal.bind(c);
++  return $ize(readSignal.bind(c));
+ }
+ function isPromise(v) {
+   return v && typeof v === "object" && "then" in v;
+diff --git a/dist/server.cjs b/dist/server.cjs
+index 110a84d97a855628dabd59eac6db150d0ddbce15..a1595ea5f9d657867a9926d89e8aba983afa3aab 100644
+--- a/dist/server.cjs
++++ b/dist/server.cjs
+@@ -1,5 +1,6 @@
+ 'use strict';
+ 
++const $ize = accessor => Object.defineProperty(accessor, `$`, { get: accessor })
+ const equalFn = (a, b) => a === b;
+ const $PROXY = Symbol("solid-proxy");
+ const $TRACK = Symbol("solid-track");
+@@ -62,7 +63,7 @@ function createRoot(fn, detachedOwner) {
+   return result;
+ }
+ function createSignal(value, options) {
+-  return [() => value, v => {
++  return [$ize(() => value), v => {
+     return value = typeof v === "function" ? v(value) : v;
+   }];
+ }
+@@ -93,7 +94,7 @@ function createMemo(fn, value) {
+   } finally {
+     Owner = Owner.owner;
+   }
+-  return () => v;
++  return $ize(() => v);
+ }
+ function createDeferred(source) {
+   return source;
+diff --git a/dist/server.js b/dist/server.js
+index b3db3d2fc76b04afc2b9e76f9d374f017fe5eb61..06b0e79255acdc4a2e49d47d60466c505db38859 100644
+--- a/dist/server.js
++++ b/dist/server.js
+@@ -1,3 +1,4 @@
++const $ize = accessor => Object.defineProperty(accessor, `$`, { get: accessor })
+ const equalFn = (a, b) => a === b;
+ const $PROXY = Symbol("solid-proxy");
+ const $TRACK = Symbol("solid-track");
+@@ -60,7 +61,7 @@ function createRoot(fn, detachedOwner) {
+   return result;
+ }
+ function createSignal(value, options) {
+-  return [() => value, v => {
++  return [$ize(() => value), v => {
+     return value = typeof v === "function" ? v(value) : v;
+   }];
+ }
+@@ -91,7 +92,7 @@ function createMemo(fn, value) {
+   } finally {
+     Owner = Owner.owner;
+   }
+-  return () => v;
++  return $ize(() => v);
+ }
+ function createDeferred(source) {
+   return source;
+diff --git a/dist/solid.cjs b/dist/solid.cjs
+index 904e21d431287fbdb126b78ae30bad23108bb62d..a9b067cf59be851e7641c82b930002da0bdb2dae 100644
+--- a/dist/solid.cjs
++++ b/dist/solid.cjs
+@@ -13,6 +13,7 @@ let taskIdCounter = 1,
+   scheduleCallback = null,
+   scheduledCallback = null;
+ const maxSigned31BitInt = 1073741823;
++const $ize = accessor => Object.defineProperty(accessor, `$`, { get: accessor })
+ function setupScheduler() {
+   const channel = new MessageChannel(),
+     port = channel.port2;
+@@ -208,7 +209,7 @@ function createSignal(value, options) {
+     }
+     return writeSignal(s, value);
+   };
+-  return [readSignal.bind(s), setter];
++  return [$ize(readSignal.bind(s)), setter];
+ }
+ function createComputed(fn, value, options) {
+   const c = createComputation(fn, value, true, STALE);
+@@ -250,7 +251,7 @@ function createMemo(fn, value, options) {
+     c.tState = STALE;
+     Updates.push(c);
+   } else updateComputation(c);
+-  return readSignal.bind(c);
++  return $ize(readSignal.bind(c));
+ }
+ function isPromise(v) {
+   return v && typeof v === "object" && "then" in v;
+diff --git a/dist/solid.js b/dist/solid.js
+index f45916d0e7b7b201d7439d72dc9b289ed2f4d2db..1e01101091a0f06d04cdaa416b6ad7d430cb4ace 100644
+--- a/dist/solid.js
++++ b/dist/solid.js
+@@ -11,6 +11,7 @@ let taskIdCounter = 1,
+   scheduleCallback = null,
+   scheduledCallback = null;
+ const maxSigned31BitInt = 1073741823;
++const $ize = accessor => Object.defineProperty(accessor, `$`, { get: accessor })
+ function setupScheduler() {
+   const channel = new MessageChannel(),
+     port = channel.port2;
+@@ -206,7 +207,7 @@ function createSignal(value, options) {
+     }
+     return writeSignal(s, value);
+   };
+-  return [readSignal.bind(s), setter];
++  return [$ize(readSignal.bind(s)), setter];
+ }
+ function createComputed(fn, value, options) {
+   const c = createComputation(fn, value, true, STALE);
+@@ -248,7 +249,7 @@ function createMemo(fn, value, options) {
+     c.tState = STALE;
+     Updates.push(c);
+   } else updateComputation(c);
+-  return readSignal.bind(c);
++  return $ize(readSignal.bind(c));
+ }
+ function isPromise(v) {
+   return v && typeof v === "object" && "then" in v;
+diff --git a/types/reactive/signal.d.ts b/types/reactive/signal.d.ts
+index 31dfc2ddd6dd90c7c786fe517df10710f719472c..e1cd671f07fc579ea50ede6a23fdb42d8812d39f 100644
+--- a/types/reactive/signal.d.ts
++++ b/types/reactive/signal.d.ts
+@@ -102,13 +102,14 @@ export type RootFunction<T> = (dispose: () => void) => T;
+  */
+ export declare function createRoot<T>(fn: RootFunction<T>, detachedOwner?: typeof Owner): T;
+ export type Accessor<T> = () => T;
++export type Accessor$<T> = { (): T, $: T };
+ export type Setter<in out T> = {
+     <U extends T>(...args: undefined extends T ? [] : [value: Exclude<U, Function> | ((prev: T) => U)]): undefined extends T ? undefined : U;
+     <U extends T>(value: (prev: T) => U): U;
+     <U extends T>(value: Exclude<U, Function>): U;
+     <U extends T>(value: Exclude<U, Function> | ((prev: T) => U)): U;
+ };
+-export type Signal<T> = [get: Accessor<T>, set: Setter<T>];
++export type Signal<T> = [get: Accessor$<T>, set: Setter<T>];
+ export interface SignalOptions<T> extends MemoOptions<T> {
+     internal?: boolean;
+ }
+@@ -233,7 +234,7 @@ export interface MemoOptions<T> extends EffectOptions {
+  *
+  * @description https://docs.solidjs.com/reference/basic-reactivity/create-memo
+  */
+-export declare function createMemo<Next extends Prev, Prev = Next>(fn: EffectFunction<undefined | NoInfer<Prev>, Next>): Accessor<Next>;
++export declare function createMemo<Next extends Prev, Prev = Next>(fn: EffectFunction<undefined | NoInfer<Prev>, Next>): Accessor$<Next>;
+ export declare function createMemo<Next extends Prev, Init = Next, Prev = Next>(fn: EffectFunction<Init | Prev, Next>, value: Init, options?: MemoOptions<Next>): Accessor<Next>;
+ interface Unresolved {
+     state: "unresolved";

@@ -1,0 +1,36 @@
+:root {
+	font-family: sans-serif;
+	font-size: 16px;
+	color-scheme: light dark;
+	color: rgba(255, 255, 255, 0.87);
+	background-color: #242424;
+}
+
+table {
+	border-collapse: collapse
+}
+
+td {
+	text-align: center;
+	border: 1px solid rgba(255, 255, 255, 0.87);
+	font-family: monospace
+}
+
+th {
+	text-align: left
+}
+
+textarea {
+	font-size: inherit
+}
+
+@media (prefers-color-scheme: light) {
+	:root {
+		color: #213547;
+		background-color: #ffffff
+	}
+
+	td {
+		border: 1px solid #213547
+	}
+}
